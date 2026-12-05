@@ -5,6 +5,7 @@ class OgamePageData {
     this._rawURL = new URL(window.location.href);
     this._mode = Number(this._rawURL.searchParams.get("oglMode"));
     this._page = this._rawURL.searchParams.get("component") || this._rawURL.searchParams.get("page");
+    this._tab = this._rawURL.searchParams.get("tab");
 
     // officers
     const officersContainer = document.querySelector("#officers");
@@ -66,6 +67,10 @@ class OgamePageData {
   /** @type {string} */
   get page() {
     return this._page;
+  }
+  /** @type {string} */
+  get tab() {
+    return this._tab;
   }
   /** @type {boolean} */
   get commander() {
