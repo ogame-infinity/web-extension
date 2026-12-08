@@ -5,6 +5,7 @@ import ExpeditionMessagesAnalyzer from "../../ctxcontent/services/analyzer/Exped
 import FightMessagesAnalyzer from "../../ctxcontent/services/analyzer/FightMessagesAnalyzer.js";
 import HarvestMessagesAnalyzer from "../../ctxcontent/services/analyzer/HarvestMessagesAnalyzer.js";
 import TradeMessagesAnalyzer from "../../ctxcontent/services/analyzer/TradeMessagesAnalyzer.js";
+import AnomalyMessagesAnalyzer from "../../ctxcontent/services/analyzer/AnomalyMessagesAnalyzer.js";
 import OgamePageData from "../../util/OgamePageData.js";
 
 export const messagesTabs = Object.freeze({
@@ -36,6 +37,7 @@ class Messages {
       new FightMessagesAnalyzer(),
       new HarvestMessagesAnalyzer(),
       new TradeMessagesAnalyzer(),
+      new AnomalyMessagesAnalyzer(),
     ];
 
     // Observe tab change

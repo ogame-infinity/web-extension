@@ -1560,6 +1560,10 @@ class OGInfinity {
     this.json.needSync = this.json.needSync || false;
     this.json.timezoneDiff = this.json.timezoneDiff || 0;
 
+    this.json.anomalies = this.json.anomalies || {};
+    this.json.anomalySums = this.json.anomalySums || {};
+    this.json.anomalyCombats = this.json.anomalyCombats || {};
+
     initConfOptions(this.json.options);
     // set a proxy for compatibility, important for saving configuration.
     this.json.options = getOptions();
@@ -5552,6 +5556,8 @@ class OGInfinity {
       tabNames[this.getTranslatedText(91, "text", false)] = this.generalStats.bind(this, player);
       tabNames[this.getTranslatedText(85, "text", false)] = this.minesStats.bind(this);
       tabNames[this.getTranslatedText(41, "text", false)] = this.expeditionStats.bind(this);
+      tabNames[this.getTranslatedText(200, "text", false)] = this.anomalyStats.bind(this);
+
       if (this.hasLifeforms) {
         tabNames[this.getTranslatedText(139, "text", false)] = this.discoveryStats.bind(this);
       }
@@ -6214,6 +6220,279 @@ class OGInfinity {
     return content;
   }
 
+  anomalyStats() {
+    let content = createDOM("div", { class: "ogk-stats-content" });
+    let renderDetails = (sums) => {
+      let content = createDOM("div", { class: "ogk-stats" });
+      let globalDiv = content.appendChild(createDOM("div", { class: "ogk-global" }));
+      let details = content.appendChild(createDOM("div", { class: "ogk-details" }));
+      let losses = fleetCost(sums.losses);
+      let fleetRes = fleetCost(sums.fleet);
+      let box = this.anomalyResourceBox(
+        [
+          {
+            title: this.getTranslatedText(67),
+            metal: sums.found[0],
+            crystal: sums.found[1],
+            deuterium: sums.found[2],
+            xp: sums.found[3],
+            artefact: sums.found[4],
+          },
+          {
+            title: this.getTranslatedText(63),
+            metal: fleetRes[0],
+            crystal: fleetRes[1],
+            deuterium: fleetRes[2],
+          },
+          {
+            title: this.getTranslatedText(68),
+            metal: -losses[0],
+            crystal: -losses[1],
+            deuterium: -losses[2],
+          },
+          {
+            title: this.getTranslatedText(70),
+            metal: 0,
+            crystal: 0,
+            deuterium: sums.fuel,
+          },
+        ]
+      );
+      details.appendChild(box);
+      details.appendChild(this.anomalyShipsBox(sums.fleet));
+      return content;
+    };
+    let computeRangeSums = (sums, start, stop) => {
+      let weekSums = {
+        found: [0, 0, 0, 0, 0],
+        losses: {
+          202: 0,
+          203: 0,
+          210: 0,
+          204: 0,
+          205: 0,
+          206: 0,
+          219: 0,
+          207: 0,
+          215: 0,
+          211: 0,
+          213: 0,
+          218: 0,
+        },
+        fleet: {
+          202: 0,
+          203: 0,
+          210: 0,
+          204: 0,
+          205: 0,
+          206: 0,
+          219: 0,
+          207: 0,
+          215: 0,
+          211: 0,
+          213: 0,
+          218: 0,
+          214: 0,
+        },
+        type: {},
+        fuel: 0,
+      };
+      for (var d = new Date(start); d >= new Date(stop); d.setDate(d.getDate() - 1)) {
+        let dateStr = getFormatedDate(new Date(d).getTime(), "[d].[m].[y]");
+        if (sums[dateStr]) {
+          weekSums.fuel += sums[dateStr].fuel;
+          Object.values(shipEnum).forEach((id) => {
+            weekSums.fleet[id] += sums[dateStr].fleet[id] || 0;
+          });
+          Object.values(shipEnum).forEach((id) => {
+            weekSums.losses[id] += sums[dateStr].losses[id] || 0;
+          });
+          sums[dateStr].found.forEach((value, index) => {
+            weekSums.found[index] += sums[dateStr].found[index];
+          });
+          for (let [type, num] of Object.entries(sums[dateStr].type)) {
+            weekSums.type[type] ? (weekSums.type[type] += num) : (weekSums.type[type] = num);
+          }
+        }
+      }
+      return weekSums;
+    };
+    let getTotal = (sums) => {
+      let total = 0;
+      const fleet = fleetCost(sums.fleet);
+      const losses = fleetCost(sums.losses);
+      total += standardUnit.standardUnit(fleet);
+      total -= standardUnit.standardUnit(losses);
+      total += standardUnit.standardUnit(sums.found);
+      total += standardUnit.standardUnit([0, 0, sums.fuel]);
+      return total;
+    };
+    let refresh = (index) => {
+      if (index) {
+        this.initialRange = index;
+      }
+      document.querySelector(".ogk-stats-content .ogl-tab.ogl-active").click();
+    };
+    let tabNames = {};
+    tabNames[LocalizationStrings.timeunits.short.day] = () => {
+      let date = new Date();
+      let sum = {
+        found: [0, 0, 0, 0],
+        losses: {
+          202: 0,
+          203: 0,
+          210: 0,
+          204: 0,
+          205: 0,
+          206: 0,
+          219: 0,
+          207: 0,
+          215: 0,
+          211: 0,
+          213: 0,
+          218: 0,
+        },
+        fleet: {
+          202: 0,
+          203: 0,
+          210: 0,
+          204: 0,
+          205: 0,
+          206: 0,
+          219: 0,
+          207: 0,
+          215: 0,
+          211: 0,
+          213: 0,
+          218: 0,
+        },
+        type: {},
+        fuel: 0,
+      };
+      let profits = [];
+      let max = 0;
+      for (let i = 0; i < 12; i++) {
+        let dateStr = getFormatedDate(date.getTime(), "[d].[m].[y]");
+        let sums = this.json.anomalySums[dateStr] || sum;
+        let profit = sums ? getTotal(sums) : 0;
+        if (Math.abs(profit) > max) max = profit;
+        profits.push({
+          date: new Date(date.getTime()),
+          range: sums,
+          profit: profit,
+        });
+        date.setDate(date.getDate() - 1);
+      }
+      let div = createDOM("div");
+      let details = renderDetails(computeRangeSums(this.json.anomalySums, new Date(), new Date()), () => refresh());
+      div.appendChild(
+        this.profitGraph(profits, max, true, (range, index) => {
+          details.remove();
+          details = renderDetails(range);
+          div.appendChild(details);
+        })
+      );
+      div.appendChild(details);
+      return div;
+    };
+    tabNames[LocalizationStrings.timeunits.short.week] = () => {
+      let renderHeader = () => {};
+      let weeks = [];
+      let totals = [];
+      let start = new Date();
+      var prevMonday = new Date();
+      let max = -Infinity;
+      prevMonday.setDate(prevMonday.getDate() - ((prevMonday.getDay() + 6) % 7));
+      for (let i = 0; i < 12; i++) {
+        let range = computeRangeSums(this.json.anomalySums, start, prevMonday);
+        weeks.push(range);
+        let total = getTotal(range);
+        totals.push({
+          profit: total,
+          range: range,
+          date: prevMonday,
+          start: start,
+        });
+        if (total > max) max = total;
+        start = new Date(prevMonday);
+        start.setDate(start.getDate() - 1);
+        prevMonday = new Date(start);
+        prevMonday.setDate(prevMonday.getDate() - ((prevMonday.getDay() + 6) % 7));
+      }
+      let div = createDOM("div");
+      let details = renderDetails(weeks[0]);
+      div.appendChild(
+        this.profitGraph(totals, max, true, (range, index) => {
+          details.remove();
+          details = renderDetails(range);
+          div.appendChild(details);
+        })
+      );
+      div.appendChild(details);
+      return div;
+    };
+    tabNames[LocalizationStrings.timeunits.short.month] = () => {
+      var lastDay = new Date();
+      var firstDay = new Date(lastDay.getFullYear(), lastDay.getMonth(), 1);
+      let max = -Infinity;
+      let months = [];
+      let totals = [];
+      for (let i = 0; i < 12; i++) {
+        let range = computeRangeSums(this.json.anomalySums, lastDay, firstDay);
+        months.push(range);
+        let total = getTotal(range);
+        totals.push({
+          profit: total,
+          range: range,
+          date: firstDay,
+          start: lastDay,
+        });
+        if (total > max) max = total;
+        lastDay = new Date(lastDay.getFullYear(), lastDay.getMonth(), 0);
+        firstDay = new Date(lastDay.getFullYear(), lastDay.getMonth(), 1);
+      }
+      let div = createDOM("div");
+      let details = renderDetails(months[0]);
+      div.appendChild(
+        this.profitGraph(totals, max, true, (range, index) => {
+          details.remove();
+          details = renderDetails(range);
+          div.appendChild(details);
+        })
+      );
+      div.appendChild(details);
+      return div;
+    };
+    tabNames["∞"] = () => {
+      let keys = Object.keys(this.json.anomalySums).sort((a, b) => this.dateStrToDate(a) - this.dateStrToDate(b));
+      let minDate = keys[0];
+      let maxDate = keys[keys.length - 1];
+      let range = computeRangeSums(this.json.anomalySums, this.dateStrToDate(maxDate), this.dateStrToDate(minDate));
+      let total = getTotal(range);
+      let content = createDOM("div", { class: "ogk-profit" });
+      let title = content.appendChild(createDOM("div", { class: "ogk-date" }));
+      content.appendChild(createDOM("div", { class: "ogk-scroll-wrapper" }));
+      title.replaceChildren(
+        createDOM("strong", {}, `${getFormatedDate(this.dateStrToDate(minDate).getTime(), "[d].[m].[y]")}`),
+        createDOM(
+          "span",
+          {
+            class: `tooltip ${total >= 0 ? "undermark" : "overmark"}`,
+            title: `${standardUnit.unitType(true)} : ${toFormatedNumber(Math.abs(total), 0)}`,
+          },
+          `${total >= 0 ? " + " : " - "}${toFormatedNumber(Math.abs(total), 2, true)} ${standardUnit.unitType()}`
+        ),
+        createDOM("strong", {}, `${getFormatedDate(this.dateStrToDate(maxDate).getTime(), "[d].[m].[y]")}`)
+      );
+      let div = createDOM("div");
+      div.appendChild(content);
+      div.appendChild(renderDetails(range));
+      return div;
+    };
+    content.appendChild(this.tabs(tabNames));
+    return content;
+  }
+
   combatStats() {
     let ressources = ["Metal", "Crystal", "Deuterium", "AM"];
     let content = createDOM("div", { class: "ogk-stats-content" });
@@ -6584,6 +6863,23 @@ class OGInfinity {
     return fleetDetail;
   }
 
+  anomalyShipsBox(ships, minus) {
+    let fleetDetail = createDOM("div", { class: "ogk-box" });
+    let fleet = fleetDetail.appendChild(createDOM("div", { class: "ogk-fleet" }));
+    [202, 203, 210, 204, 205, 206, 219, 207, 215, 211, 213, 218, 214].forEach((id) => {
+      let shipDiv = fleet.appendChild(createDOM("div"));
+      shipDiv.appendChild(createDOM("a", { class: "ogl-option ogl-fleet-ship ogl-fleet-" + id }));
+      shipDiv.appendChild(
+        createDOM(
+          "span",
+          { class: ships[id] && minus ? "overmark" : "" },
+          ships[id] ? toFormatedNumber(ships[id]) : "-"
+        )
+      );
+    });
+    return fleetDetail;
+  }
+
   adjustBox(adjustments, onValidate) {
     let box = createDOM("div", { class: "ogk-box ogk-small" });
     let prod = box.appendChild(createDOM("div", { class: "ogk-adjust-grid" }));
@@ -6745,6 +7041,133 @@ class OGInfinity {
         )
       );
     }
+    return box;
+  }
+
+  anomalyResourceBox(rows, callback) {
+    let box = createDOM("div", { class: "ogk-box" });
+    let prod = box.appendChild(createDOM("div", { class: "ogk-grid" }));
+    prod.classList.add("ogk-am");
+    prod.appendChild(createDOM("span"));
+    prod.appendChild(
+      createDOM("span").appendChild(createDOM("a", { class: "ogl-option resourceIcon metal" })).parentElement
+    );
+    prod.appendChild(
+      createDOM("span").appendChild(createDOM("a", { class: "ogl-option resourceIcon crystal" })).parentElement
+    );
+    prod.appendChild(
+      createDOM("span").appendChild(createDOM("a", { class: "ogl-option resourceIcon deuterium" })).parentElement
+    );
+    prod.appendChild(
+      createDOM("span").appendChild(createDOM("a", { class: "ogl-lfIcon" })).parentElement
+    );
+    
+    let sums = [0, 0, 0, 0];
+    rows.forEach((row) => {
+      let p = prod.appendChild(this.createDOM("p", {}, row.title));
+      if (row.edit) {
+        p.appendChild(
+          this.createDOM(
+            "strong",
+            {},
+            '<span style="    display: inline-block;\n          vertical-align: middle;\n          float: none;\n          margin-left: 5px;\n          border-radius: 4px;\n          margin-bottom: 1px;\n          width: 17px;" class="planetMoveIcons settings planetMoveGiveUp icon"></span>'
+          )
+        );
+        p.classList.add("ogk-edit");
+        p.addEventListener("click", () => {
+          callback();
+        });
+      }
+      prod.appendChild(
+        createDOM(
+          "span",
+          {
+            class: "ogl-metal tooltip" + (row.metal < 0 ? " overmark" : ""),
+            "data-title": toFormatedNumber(row.metal, 0),
+          },
+          `${row.metal == 0 ? "-" : toFormatedNumber(row.metal, null, true)}`
+        )
+      );
+      prod.appendChild(
+        createDOM(
+          "span",
+          {
+            class: "ogl-crystal tooltip" + (row.crystal < 0 ? " overmark" : ""),
+            "data-title": toFormatedNumber(row.crystal, 0),
+          },
+          `${row.crystal == 0 ? "-" : toFormatedNumber(row.crystal, null, true)}`
+        )
+      );
+      prod.appendChild(
+        createDOM(
+          "span",
+          {
+            class: "ogl-deut tooltip" + (row.deuterium < 0 ? " overmark" : ""),
+            "data-title": toFormatedNumber(row.deuterium, 0),
+          },
+          `${row.deuterium == 0 ? "-" : toFormatedNumber(row.deuterium, null, true)}`
+        )
+      );
+
+      if (row.artefact) {
+        prod.appendChild(
+          createDOM(
+            "span",
+            { class: "tootltip", "data-title": toFormatedNumber(row.artefact, 0) },
+            `${toFormatedNumber(row.artefact, null, true)}`
+          )
+        );
+      } else {
+        prod.appendChild(createDOM("span", {}, "-"));
+      }
+
+      sums[0] += row.metal;
+      sums[1] += row.crystal;
+      sums[2] += row.deuterium;
+      if (row.artefact) sums[3] += row.artefact;
+    });
+    prod.appendChild(createDOM("p", { class: "ogk-total" }, this.getTranslatedText(40)));
+    prod.appendChild(
+      createDOM(
+        "span",
+        {
+          class: "ogl-metal ogk-total tooltip" + (sums[0] < 0 ? " overmark" : ""),
+          "data-title": toFormatedNumber(sums[0], 0),
+        },
+        `${toFormatedNumber(sums[0], null, true)}`
+      )
+    );
+    prod.appendChild(
+      createDOM(
+        "span",
+        {
+          class: "ogl-crystal ogk-total tooltip" + (sums[1] < 0 ? " overmark" : ""),
+          "data-title": toFormatedNumber(sums[1], 0),
+        },
+        `${toFormatedNumber(sums[1], null, true)}`
+      )
+    );
+    prod.appendChild(
+      createDOM(
+        "span",
+        {
+          class: "ogl-deut ogk-total tooltip" + (sums[2] < 0 ? " overmark" : ""),
+          "data-title": toFormatedNumber(sums[2], 0),
+        },
+        `${toFormatedNumber(sums[2], null, true)}`
+      )
+    );
+    prod.appendChild(
+      createDOM(
+        "span",
+        {
+          class: "ogk-total tooltip",
+          "data-title": toFormatedNumber(sums[3], 0),
+        },
+        `${toFormatedNumber(sums[3], null, true)}`
+      )
+    );
+
     return box;
   }
 
@@ -15243,6 +15666,15 @@ class OGInfinity {
         <input type="checkbox" id="expeditions" name="expeditions">`
       )
     );
+    let anomaliesBox = dataManagement.appendChild(
+      this.createDOM(
+        "div",
+        { class: "ogi-checkbox" },
+        `<label for="anomalies">${this.getTranslatedText(201)}</label>
+        <input type="checkbox" id="anomalies" name="anomalies">`
+      )
+    );
+
     let discoveriesBox = dataManagement.appendChild(
       this.createDOM(
         "div",
@@ -15784,6 +16216,9 @@ class OGInfinity {
         json.discoveriesSums = {};
         json.combats = {};
         json.combatsSums = {};
+        json.anomalies = {};
+        json.anomalySums = {};
+        json.anomalyCombats = {};
         json.spies = {};
         if (scanBox.children[1].checked) {
           document.dispatchEvent(new CustomEvent("ogi-clear"));
@@ -15808,6 +16243,13 @@ class OGInfinity {
             }
           }
         }
+        
+        if (!anomaliesBox.children[1].checked) {
+          json.anomalyCombats = this.json.anomalyCombats;
+          json.anomalySums = this.json.anomalySums;
+          json.anomalies = this.json.anomalies;
+        }
+
         if (!discoveriesBox.children[1].checked) {
           json.discoveriesSums = this.json.discoveriesSums;
           json.discoveries = this.json.discoveries;
