@@ -2592,6 +2592,24 @@ const translation = Object.freeze({
       br: "Sistemas inativos",
       it: "Sistemi inattivi",
     },
+    200: {
+      de: "TODO",
+      en: "Anomalies",
+      es: "TODO",
+      fr: "Anomalies",
+      tr: "TODO",
+      br: "TODO",
+      it: "TODO",
+    },
+    201: {
+      de: "TODO",
+      en: "Anomalies data",
+      es: "TODO",
+      fr: "Données d'anomalies",
+      tr: "TODO",
+      br: "TODO",
+      it: "TODO",
+    },
   },
 });
 
