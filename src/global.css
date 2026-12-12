@@ -978,10 +978,10 @@ input[type="password"]::selection {
 }
 
 .ogl-mission-icon {
-  background: url("https://gf2.geo.gfsrv.net/cdn14/f45a18b5e55d2d38e7bdc3151b1fee.jpg") no-repeat;
+  background: url("https://gf1.geo.gfsrv.net/cdnfe/101b3d3eb9d8ce7e3107dc61c419ab.jpg") no-repeat;
   width: 20px;
   height: 20px;
-  background-size: 220px;
+  background-size: 240px;
   margin-left: 0;
   margin-right: 0;
   transform: scale(1.3);
@@ -1100,6 +1100,19 @@ input[type="password"]::selection {
 
 .ogl-mission-icon.ogl-mission-6.ogl-inactive {
   background-position: -120px -40px !important;
+}
+
+.ogl-mission-icon.ogl-mission-16 {
+  background-position: -220px 0 !important;
+}
+
+.ogl-mission-icon.ogl-mission-16.ogl-active,
+.ogl-mission-icon.ogl-mission-16:hover {
+  background-position: -220px -20px !important;
+}
+
+.ogl-mission-icon.ogl-mission-16.ogl-inactive {
+  background-position: -220px -40px !important;
 }
 
 .ogl-mission-icon.ogl-mission-5 {
@@ -1328,7 +1341,7 @@ input[type="password"]::selection {
   filter: sepia(70%) hue-rotate(-50deg) saturate(11) brightness(0.8);
 }
 /* Hide system input buttons minus and plus, if custom mission with spy mission is not active */
-.ogl-dest:not(:has(.ogk-customMission.ogl-active)):not(:has(.ogl-mission-icon.ogl-active[mission="6"])) .ogl-system-buttons {
+.ogl-dest:not(:has(.ogk-customMission.ogl-active)):not(:has(.ogl-mission-icon.ogl-active[mission="16"])) .ogl-system-buttons {
   display: none;
 }
 .ogl-dest .ogl-system-buttons{
@@ -8995,12 +9008,12 @@ li.resource {
 }
 
 .choice-mission-icon {
-  background: url("https://gf2.geo.gfsrv.net/cdn14/f45a18b5e55d2d38e7bdc3151b1fee.jpg") no-repeat;
+  background: url("https://gf1.geo.gfsrv.net/cdnfe/101b3d3eb9d8ce7e3107dc61c419ab.jpg") no-repeat;
   width: 25px;
   height: 25px;
   margin: 2px;
   border: solid 1px #5f5d6b;
-  background-size: calc(25px * 11);
+  background-size: calc(25px * 12);
   overflow: hidden;
 }
 
@@ -9024,6 +9037,10 @@ li.resource {
   background-position: calc(-25px * 6) calc(-25px * 0) !important;
 }
 
+.choice-mission-icon.ogl-mission-16 {
+  background-position: calc(-25px * 11) calc(-25px * 0) !important;
+}
+
 .choice-mission-icon.ogl-mission-1.highlight {
   background-position: calc(-25px * 8) calc(-25px * 1) !important;
   border: solid 1px #da961a;
@@ -9041,6 +9058,11 @@ li.resource {
 
 .choice-mission-icon.ogl-mission-6.highlight {
   background-position: calc(-25px * 6) calc(-25px * 1) !important;
+  border: solid 1px #da961a;
+}
+
+.choice-mission-icon.ogl-mission-16.highlight {
+  background-position: calc(-25px * 11) calc(-25px * 1) !important;
   border: solid 1px #da961a;
 }
 
@@ -9123,8 +9145,8 @@ li.resource {
 }
 
 .ogk-customMission::before {
-  background: url(https://gf2.geo.gfsrv.net/cdn14/f45a18b5e55d2d38e7bdc3151b1fee.jpg) no-repeat;
-  background-size: calc(36px * 11) !important;
+  background: url(https://gf1.geo.gfsrv.net/cdnfe/101b3d3eb9d8ce7e3107dc61c419ab.jpg) no-repeat;
+  background-size: calc(36px * 12) !important;
   background-position: -184px -4px;
   content: "";
   display: block;
@@ -9139,8 +9161,9 @@ li.resource {
 .ogk-customMission.statio::before {
   background-position: -112px -4px;
 }
-.ogk-customMission.spy::before {
-  background-position: -220px -4px;
+.ogk-customMission.ghost::before {
+  background-position: -398px -4px;
+  filter: brightness(150%);
 }
 
 .ogk-customMission::after {
