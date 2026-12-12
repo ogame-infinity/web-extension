@@ -13,7 +13,7 @@ import itemImageID from "../../util/enum/itemImageID.js";
 import itemType from "../../util/enum/itemType.js";
 import ogiMode from "../../util/enum/ogiMode.js";
 import planetType from "../../util/enum/planetType.js";
-import playerClass from "../../util/enum/playerClass.js"; 
+import playerClass from "../../util/enum/playerClass.js";
 import ship from "../../util/enum/ship.js";
 import { addTemplateSelector } from "./templates.js";
 
@@ -28,26 +28,24 @@ class expedition {
     if (
       OgamePageData.page !== "fleetdispatch" ||
       OgamePageData.isOnVacation ||
-      !fleetDispatcher.shipsOnPlanet.some(ship => ship.number > 0)
-    )  return;
+      !fleetDispatcher.shipsOnPlanet.some((ship) => ship.number > 0)
+    )
+      return;
 
     try {
       const options = getOption("expedition");
-      const btnExpe = createDOM(
-        "button",
-        { class: `ogl-expedition ${options.cargoShip == ship.SmallCargoShip ? "smallCargo" : "largeCargo"}` },
-      );
+      const btnExpe = createDOM("button", {
+        class: `ogl-expedition ${options.cargoShip == ship.SmallCargoShip ? "smallCargo" : "largeCargo"}`,
+      });
 
       // options
 
-      const smallCargo = createDOM(
-        "div",
-        { class: `ogl-option ogl-fleet-ship choice ogl-fleet-${ship.SmallCargoShip}` }
-      );
-      const largeCargo = createDOM(
-        "div",
-        { class: `ogl-option ogl-fleet-ship choice ogl-fleet-${ship.LargeCargoShip}` }
-      );
+      const smallCargo = createDOM("div", {
+        class: `ogl-option ogl-fleet-ship choice ogl-fleet-${ship.SmallCargoShip}`,
+      });
+      const largeCargo = createDOM("div", {
+        class: `ogl-option ogl-fleet-ship choice ogl-fleet-${ship.LargeCargoShip}`,
+      });
       smallCargo.classList.toggle("highlight", options.cargoShip === ship.SmallCargoShip);
       largeCargo.classList.toggle("highlight", options.cargoShip === ship.LargeCargoShip);
       smallCargo.addEventListener("click", () => updateCargoShip(ship.SmallCargoShip));
@@ -61,11 +59,10 @@ class expedition {
         setOption("expedition", options);
         OGIData.Save();
       };
-      
-      const sendProbe = createDOM(
-        "div",
-        { class: `ogl-option ogl-fleet-ship choice ogl-fleet-${ship.EspionageProbe}` }
-      );
+
+      const sendProbe = createDOM("div", {
+        class: `ogl-option ogl-fleet-ship choice ogl-fleet-${ship.EspionageProbe}`,
+      });
       sendProbe.classList.toggle("highlight", options.sendProbe);
       sendProbe.addEventListener("click", () => {
         sendProbe.classList.toggle("highlight");
@@ -75,10 +72,9 @@ class expedition {
         OGIData.Save();
       });
 
-      const sendCombat = createDOM(
-        "div",
-        { class: `ogl-option ogl-fleet-ship choice ogl-fleet-${options.combatShip}` }
-      );
+      const sendCombat = createDOM("div", {
+        class: `ogl-option ogl-fleet-ship choice ogl-fleet-${options.combatShip}`,
+      });
       sendCombat.classList.toggle("highlight", options.sendCombat);
       sendCombat.addEventListener("click", () => {
         sendCombat.classList.toggle("highlight");
@@ -114,10 +110,10 @@ class expedition {
       const combatShips = [ship.Reaper, ship.Destroyer, ship.Bomber, ship.Battlecruiser, ship.Battleship];
       combatShips.forEach((combatShip) => {
         const element = combatShipDiv.appendChild(
-          createDOM(
-            "div",
-            { class: `ogl-option ogl-fleet-ship choice ogl-fleet-${combatShip}`, "data-ship-id": combatShip }
-          )
+          createDOM("div", {
+            class: `ogl-option ogl-fleet-ship choice ogl-fleet-${combatShip}`,
+            "data-ship-id": combatShip,
+          })
         );
         element.classList.toggle("highlight", combatShip === options.combatShip);
         element.addEventListener("click", () => updateCombatShip(combatShip));
@@ -172,12 +168,11 @@ class expedition {
       ) {
         btnExpe.click();
       }
-
     } catch (e) {
       this.logger.error(e);
     }
   }
-  
+
   async #sendExpedition(ogkush) {
     //remove active class of .ogk-customMission buttons
     document.querySelectorAll(".ogk-customMission.ogl-active").forEach((btn) => {
@@ -209,15 +204,15 @@ class expedition {
     };
 
     const EXPEDITION_TIERS = [
-      { maxTopScore: 1e4,      expeditionPoints: 200,   maxResources: 4e4 },
-      { maxTopScore: 1e5,      expeditionPoints: 2500,  maxResources: 5e5 },
-      { maxTopScore: 1e6,      expeditionPoints: 6000,  maxResources: 12e5 },
-      { maxTopScore: 5e6,      expeditionPoints: 9000,  maxResources: 18e5 },
-      { maxTopScore: 25e6,     expeditionPoints: 12000, maxResources: 24e5 },
-      { maxTopScore: 5e7,      expeditionPoints: 15000, maxResources: 3e6 },
-      { maxTopScore: 75e6,     expeditionPoints: 18000, maxResources: 36e5 },
-      { maxTopScore: 1e8,      expeditionPoints: 21000, maxResources: 42e5 },
-      { maxTopScore: Infinity, expeditionPoints: 25000, maxResources: 5e6 }
+      { maxTopScore: 1e4, expeditionPoints: 200, maxResources: 4e4 },
+      { maxTopScore: 1e5, expeditionPoints: 2500, maxResources: 5e5 },
+      { maxTopScore: 1e6, expeditionPoints: 6000, maxResources: 12e5 },
+      { maxTopScore: 5e6, expeditionPoints: 9000, maxResources: 18e5 },
+      { maxTopScore: 25e6, expeditionPoints: 12000, maxResources: 24e5 },
+      { maxTopScore: 5e7, expeditionPoints: 15000, maxResources: 3e6 },
+      { maxTopScore: 75e6, expeditionPoints: 18000, maxResources: 36e5 },
+      { maxTopScore: 1e8, expeditionPoints: 21000, maxResources: 42e5 },
+      { maxTopScore: Infinity, expeditionPoints: 25000, maxResources: 5e6 },
     ];
 
     const currentTier = EXPEDITION_TIERS.find((tier) => tier.maxTopScore > OGIData.json.topScore);
@@ -235,10 +230,10 @@ class expedition {
       // general and collector class bonus
       maxResources *= OgamePageData.speed;
     }
-    
+
     // LF expedition bonus
     maxResources *= 1 + (OGIData.json.lifeformBonus.expeditionBonus || 0);
-    
+
     // expedition resource boost item bonus
     let resourceBoostItemBonus = 0;
     // expedition resource boost item has global effect, we look in the planet 1
@@ -253,7 +248,7 @@ class expedition {
       }
     }
     maxResources *= 1 + resourceBoostItemBonus;
-    
+
     const availableShips = {
       [ship.SmallCargoShip]: 0,
       [ship.LargeCargoShip]: 0,
@@ -294,16 +289,26 @@ class expedition {
     if (options.sendCombat) {
       let combatShip = options.combatShip;
       if (!availableShips[combatShip]) {
-        const combatShipPriority = [ship.Reaper, ship.Destroyer, ship.Bomber, ship.Battlecruiser, ship.Battleship,
-         ship.Cruiser, ship.HeavyFighter, ship.LightFighter];
+        const combatShipPriority = [
+          ship.Reaper,
+          ship.Destroyer,
+          ship.Bomber,
+          ship.Battlecruiser,
+          ship.Battleship,
+          ship.Cruiser,
+          ship.HeavyFighter,
+          ship.LightFighter,
+        ];
         combatShip = combatShipPriority.find((ship) => availableShips[ship]);
         if (combatShip === ship.HeavyFighter || combatShip === ship.Cruiser) {
           if (selectedShips[ship.Pathfinder]) {
             combatShip = 0;
           }
         } else if (combatShip === ship.LightFighter) {
-          if (selectedShips[ship.Pathfinder] ||
-            (options.cargoShip === ship.LargeCargoShip && availableShips[ship.LargeCargoShip])) {
+          if (
+            selectedShips[ship.Pathfinder] ||
+            (options.cargoShip === ship.LargeCargoShip && availableShips[ship.LargeCargoShip])
+          ) {
             combatShip = 0;
           }
         }
@@ -326,8 +331,14 @@ class expedition {
     const minSC = Math.ceil((maxExpeditionPoints - expeditionPoints) / SHIP_EXPEDITION_POINTS[ship.SmallCargoShip]);
     const minLC = Math.ceil((maxExpeditionPoints - expeditionPoints) / SHIP_EXPEDITION_POINTS[ship.LargeCargoShip]);
     // always fulfill expedition points, cargo ships needed to fulfill desired maximum resources cargo space
-    const maxSC = Math.max(minSC, calcNeededShips({ fret: ship.SmallCargoShip, resources: maxResources - cargoCapacity }));
-    const maxLC = Math.max(minLC, calcNeededShips({ fret: ship.LargeCargoShip, resources: maxResources - cargoCapacity }));
+    const maxSC = Math.max(
+      minSC,
+      calcNeededShips({ fret: ship.SmallCargoShip, resources: maxResources - cargoCapacity })
+    );
+    const maxLC = Math.max(
+      minLC,
+      calcNeededShips({ fret: ship.LargeCargoShip, resources: maxResources - cargoCapacity })
+    );
     const cargoShip = options.cargoShip;
     const cargoShipsNeeded = cargoShip === ship.SmallCargoShip ? maxSC : maxLC;
 
@@ -411,17 +422,19 @@ class expedition {
     document.querySelector(".ogl-moon-icon").classList.remove("ogl-active");
     document.querySelector(".ogl-planet-icon").classList.add("ogl-active");
 
-    let link = "?" + new URLSearchParams({page: "ingame", component: "fleetdispatch", oglMode: "6"}).toString();
+    let link = "?" + new URLSearchParams({ page: "ingame", component: "fleetdispatch", oglMode: "6" }).toString();
     const originSystem = OgamePageData.currentGalaxy + ":" + OgamePageData.currentSystem;
     const destinationSystem = fleetDispatcher.targetPlanet.galaxy + ":" + fleetDispatcher.targetPlanet.system;
 
     // do not enable rotation of expeditions in a not own system, but keep same system for auto expedition
     if (originSystem != destinationSystem) {
-      link += "&" + new URLSearchParams({
-        galaxy: fleetDispatcher.targetPlanet.galaxy,
-        system: fleetDispatcher.targetPlanet.system,
-        position: "16"
-      }).toString();
+      link +=
+        "&" +
+        new URLSearchParams({
+          galaxy: fleetDispatcher.targetPlanet.galaxy,
+          system: fleetDispatcher.targetPlanet.system,
+          position: "16",
+        }).toString();
     } else if (options.rotation) {
       const planetSystems = [];
       document
@@ -447,9 +460,10 @@ class expedition {
       });
 
       // there is any other different system to do expeditions?
-      const moreExpeditionPlaces = OgamePageData.currentPositionType === planetType.moon
-        ? moonSystems.some((moon) => moon != originSystem)
-        : planetSystems.some((planet) => planet != originSystem);
+      const moreExpeditionPlaces =
+        OgamePageData.currentPositionType === planetType.moon
+          ? moonSystems.some((moon) => moon != originSystem)
+          : planetSystems.some((planet) => planet != originSystem);
 
       if (moreExpeditionPlaces && sameExpeditionDestination >= options.rotationAfter) {
         const rotate = (planet) => planet.nextElementSibling || OgamePageData.planetList[0];
@@ -470,7 +484,7 @@ class expedition {
         if (OgamePageData.currentPositionType === planetType.moon) {
           nextId = new URL(document.querySelector(`#planet-${nextId} .moonlink`).href).searchParams.get("cp");
         }
-        link += "&" + new URLSearchParams({cp: nextId}).toString();
+        link += "&" + new URLSearchParams({ cp: nextId }).toString();
       }
     }
     ogkush.onFleetSentRedirectUrl = link;
