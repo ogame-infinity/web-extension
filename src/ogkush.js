@@ -3,6 +3,8 @@ import { initConfOptions, getOptions, getOption, setOption } from "./ctxpage/con
 import ctxMessageAnalyzer from "./ctxpage/messages-analyzer/index.js";
 import * as DOM from "./util/dom.js";
 import { getLogger } from "./util/logger.js";
+import itemType from "./util/enum/itemType.js";
+import itemImageID from "./util/enum/itemImageID.js";
 import * as Numbers from "./util/numbers.js";
 import { pageContextInit, pageContextRequest } from "./util/service.callbackEvent.js";
 import * as ptreService from "./util/service.ptre.js";
