@@ -10003,8 +10003,8 @@ class OGInfinity {
                 if (missionURL != 0 && missions.includes(missionURL)) {
                   defaultMission = missionURL;
                 } else if (fleetDispatcher.targetPlanet.position == 16) {
-                  if (fleetDispatcher.mission !== 15 && fleetDispatcher.mission !== 6) {
-                    defaultMission = that.json.options.expeditionMission == 15 ? 15 : 6;
+                  if (fleetDispatcher.mission !== 15 && fleetDispatcher.mission !== 16) {
+                    defaultMission = that.json.options.expeditionMission == 15 ? 15 : 16;
                   } else {
                     defaultMission = fleetDispatcher.mission;
                   }
@@ -10265,8 +10265,8 @@ class OGInfinity {
             return false;
           }
         }
-        if (this.rawURL.searchParams.get("mission") == 6) {
-          if (index == 6) {
+        if (this.rawURL.searchParams.get("mission") == 16) {
+          if (index == 16) {
             return true;
           } else {
             return false;
@@ -15499,7 +15499,8 @@ class OGInfinity {
 
       const getresetBuittonClass = (customMissionId) => {
         const customMissionClass = `ogk-customMission ogk-customMission-${customMissionId}`;
-        const missionClass = this.json.options.customMissions[customMissionId].mission == 4 ? "statio" : "";
+        const missiontype = this.json.options.customMissions[customMissionId].mission;
+        const missionClass = missiontype == 4 ? "statio" : missiontype == 16 ? "ghost" : "";
 
         const shipClass =
           this.json.options.customMissions[customMissionId].ship === "select-most"
@@ -17480,7 +17481,7 @@ class OGInfinity {
     ) {
       const getMissionClass = (mission) => {
         if (mission == 4) return "statio";
-        if (mission == 6) return "spy";
+        if (mission == 16) return "ghost";
         return "";
       };
 
@@ -17529,6 +17530,13 @@ class OGInfinity {
               target: {},
               color: "orange",
             };
+          }
+
+          /* Since it is no longer possible to send a spy fleet consisting of anything other than probes, 
+           * the old custom missions must be updated. */
+          if (this.json.options.customMissions[customMissionId].mission == 6) {
+            this.json.options.customMissions[customMissionId].mission = 16;
+            this.saveData();
           }
 
           if (!this.json.options.customMissions[customMissionId].target[currentId]) {
@@ -17626,7 +17634,7 @@ class OGInfinity {
           const pf = createFleetChoice(219);
 
           //mission choices
-          const spyMission = createMissionChoice(6);
+          const ghostMission = createMissionChoice(16);
           const tr = createMissionChoice(3);
           const dp = createMissionChoice(4);
 
@@ -17796,7 +17804,7 @@ class OGInfinity {
           sc.addEventListener("click", () => updateDefaultCollectShip(202));
           lc.addEventListener("click", () => updateDefaultCollectShip(203));
           pf.addEventListener("click", () => updateDefaultCollectShip(219));
-          spyMission.addEventListener("click", () => updateDefaultMission(6));
+          ghostMission.addEventListener("click", () => updateDefaultMission(16));
           tr.addEventListener("click", () => updateDefaultMission(3));
           dp.addEventListener("click", () => updateDefaultMission(4));
           tgt.addEventListener("click", () => {
@@ -17890,7 +17898,7 @@ class OGInfinity {
               };
               const target = findTargetByIdOrCoords(selectedTarget);
 
-              if (selectedRoute.mission == 6) {
+              if (selectedRoute.mission == 16) {
                 const systemDistance = this.rawURL.searchParams.get("systemDistance") ?? 0;
                 let candidateSystem = OgamePageData.currentSystem + parseInt(systemDistance);
                 if (OgamePageData.donutSystem) {
@@ -17948,16 +17956,6 @@ class OGInfinity {
                 this.selectBestCargoShip(selectedRoute.ship);
               }
 
-              /*
-               * if mission is espionage, has not selected probe and has one available, select at least one
-               * here, we don't care about keep ships options, because it's a ghosting / emergency feature
-               * so if the player want to keep his probe, he will get it at fleet return
-               */
-              if (selectedRoute.mission == 6) {
-                const hasProbeSelected = fleetDispatcher.shipsToSend.some((s) => s.id == 210);
-                if (!hasProbeSelected) this.selectShips(210, 1);
-              }
-
               fleetDispatcher.refreshTarget();
               fleetDispatcher.updateTarget();
               fleetDispatcher.fetchTargetPlayerData();
@@ -17995,7 +17993,7 @@ class OGInfinity {
                 // but some parameters could help for performance with rotation
                 if (rotation) {
                   urlParams.set("mission", selectedRoute.mission); //preselect mission
-                  if (selectedRoute.mission == 6) {
+                  if (selectedRoute.mission == 16) {
                     //find next coords for targe with nextId
                     const nextTarget =
                       OGIData.empire.find((p) => p.id == nextId) ??
