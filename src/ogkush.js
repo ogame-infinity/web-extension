@@ -1448,7 +1448,7 @@ class OGInfinity {
     this.current.coords = OgamePageData.currentCoordinates;
     this.current.hasMoon = !!OgamePageData.currentPlanet.querySelector(".moonlink");
     this.current.isMoon = OgamePageData.currentPositionType === planetType.moon;
-    // 
+    //
 
     this.markedPlayers = [];
   }
@@ -15278,11 +15278,7 @@ class OGInfinity {
             )
           );
           list.forEach((u) => {
-            const deleteBtn = createDOM(
-              "button",
-              { type: "button", class: "btn_blue ogl-btn_red" },
-              "Delete"
-            );
+            const deleteBtn = createDOM("button", { type: "button", class: "btn_blue ogl-btn_red" }, "Delete");
             deleteBtn.addEventListener("click", () => {
               deleteBtn.disabled = true;
               pageContextRequest("ptre", "galaxyDelete", u.universe)
