@@ -231,6 +231,35 @@ class OGIData {
     this.#save();
   }
 
+  get anomalies() {
+    return this._json.anomalies;
+  }
+  
+  set anomalies(anomalies) {
+    this._json.anomalies = anomalies;
+
+    this.#save();
+  }
+
+   get anomalySums() {
+    return this._json.anomalySums;
+  }
+  set anomalySums(anomalySums) {
+    this._json.anomalySums = anomalySums;
+
+    this.#save();
+  }
+
+  get anomalyCombats() {
+    return this._json.anomalyCombats;
+  }
+  
+  set anomalyCombats(anomalyCombats) {
+    this._json.anomalyCombats = anomalyCombats;
+
+    this.#save();
+  }
+
   get lastSentFleet() {
     return this._json.lastSentFleet;
   }
