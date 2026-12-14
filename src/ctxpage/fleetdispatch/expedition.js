@@ -217,18 +217,15 @@ class expedition {
 
     const currentTier = EXPEDITION_TIERS.find((tier) => tier.maxTopScore > OGIData.json.topScore);
     const maxExpeditionPoints = currentTier.expeditionPoints;
-    let maxResources = currentTier.maxResources;
+    let maxResources = currentTier.maxResources * OgamePageData.speed;
 
     const options = getOption("expedition");
 
     if (OgamePageData.playerClass === playerClass.EXPLORER) {
       // explorer class bonus
-      maxResources *= (1 + OGIData.json.explorerBonusIncreasedExpeditionOutcome) * OgamePageData.speed;
+      maxResources *= 1 + OGIData.json.explorerBonusIncreasedExpeditionOutcome;
       // LF character class bonus
       maxResources *= 1 + (OGIData.json.lifeformBonus.classBonus?.explorer || 0);
-    } else if (OgamePageData.playerClass === playerClass.WARRIOR || OgamePageData.playerClass === playerClass.MINER) {
-      // general and collector class bonus
-      maxResources *= OgamePageData.speed;
     }
 
     // LF expedition bonus
@@ -461,7 +458,7 @@ class expedition {
 
       // there is any other different system to do expeditions?
       const moreExpeditionPlaces =
-        OgamePageData.currentPositionType === planetType.moon
+        OgamePageData.currentIsMoon
           ? moonSystems.some((moon) => moon != originSystem)
           : planetSystems.some((planet) => planet != originSystem);
 
@@ -474,14 +471,14 @@ class expedition {
           // if place is not a planet row (planet overview on), go to first planet
           if (!nextPlanet.querySelector(".planet-koords")) nextPlanet = OgamePageData.planetList[0];
           // if place is a moon and system does not have it, try next planet until we find one
-          if (OgamePageData.currentPositionType === planetType.moon) {
+          if (OgamePageData.currentIsMoon) {
             while (!nextPlanet.querySelector(".moonlink")) {
               nextPlanet = rotate(nextPlanet);
             }
           }
         }
         let nextId = nextPlanet.id.split("-")[1];
-        if (OgamePageData.currentPositionType === planetType.moon) {
+        if (OgamePageData.currentIsMoon) {
           nextId = new URL(document.querySelector(`#planet-${nextId} .moonlink`).href).searchParams.get("cp");
         }
         link += "&" + new URLSearchParams({ cp: nextId }).toString();

@@ -1449,7 +1449,7 @@ class OGInfinity {
     // OgamePageData.currentId is NOT the same, that one in moons gives moon id, this.current.id is always planet id
     this.current.coords = OgamePageData.currentCoordinates;
     this.current.hasMoon = !!OgamePageData.currentPlanet.querySelector(".moonlink");
-    this.current.isMoon = OgamePageData.currentPositionType === planetType.moon;
+    this.current.isMoon = OgamePageData.currentIsMoon;
     //
 
     this.markedPlayers = [];

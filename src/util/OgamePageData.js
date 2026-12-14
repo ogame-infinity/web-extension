@@ -50,10 +50,8 @@ class OgamePageData {
     this._spyProbes = Number(metaTags["ogame-player-espionage-probe-quantity"]);
     this._allianceClass = Number(metaTags["ogame-allianceclass-id"] || 0);
 
-    const splitCoords = this._currentCoordinates.split(":");
-    this._currentGalaxy = Number(splitCoords[0]);
-    this._currentSystem = Number(splitCoords[1]);
-    this._currentPosition = Number(splitCoords[2]);
+    [this._currentGalaxy, this._currentSystem, this._currentPosition] = this._currentCoordinates.split(":").map(Number);
+    this._currentIsMoon = this._currentPositionType === planetType.moon;
     this._universe = this._universeUrl.split("-")[0].slice(1);
     this._isAtLeast_13_0_0 = OgamePageData.#IsVersionEqualOrGreaterThan(this._version, "13.0.0");
 
@@ -61,7 +59,7 @@ class OgamePageData {
     this._isOnVacation = typeof isOnVacation !== "undefined" && isOnVacation === true;
   }
 
-  /** @type {string} */
+  /** @type {URL} */
   get rawURL() {
     return this._rawURL;
   }
@@ -172,6 +170,10 @@ class OgamePageData {
   /** @type {number} */
   get currentPosition() {
     return this._currentPosition;
+  }
+  /** @type {boolean} */
+  get currentIsMoon() {
+    return this._currentIsMoon;
   }
   /** @type {number} */
   get universe() {
