@@ -6,6 +6,9 @@ class OgamePageData {
     this._mode = Number(this._rawURL.searchParams.get("oglMode"));
     this._page = this._rawURL.searchParams.get("component") || this._rawURL.searchParams.get("page");
 
+    this._planetList = [...document.querySelectorAll("#planetList > .smallplanet")];
+    this._currentPlanet = this._planetList.find((planet) => planet.querySelector(".active")) ?? this._planetList[0];
+
     // officers
     const officersContainer = document.querySelector("#officers");
     for (const officer of ["commander", "admiral", "engineer", "geologist", "technocrat"]) {
@@ -18,12 +21,10 @@ class OgamePageData {
     "ogame-session"
     "ogame-timestamp"
     "ogame-universe-name"
-    "ogame-universe-speed"
     "ogame-universe-speed-fleet-peaceful"
     "ogame-universe-speed-fleet-war"
     "ogame-universe-speed-fleet-holding"
     "ogame-player-name"
-    "ogame-planet-id"
     "ogame-planet-name"
     "ogame-alliance-id"
     "ogame-alliance-name"
@@ -40,22 +41,25 @@ class OgamePageData {
     this._playerLang = metaTags["ogame-ui-language"];
     this._donutGalaxy = metaTags["ogame-donut-galaxy"] === "1";
     this._donutSystem = metaTags["ogame-donut-system"] === "1";
+    this._speed = Number(metaTags["ogame-universe-speed"]);
     this._playerId = Number(metaTags["ogame-player-id"]);
     this._playerClass = Number(metaTags["ogame-player-characterclass-id"]);
     this._currentCoordinates = metaTags["ogame-planet-coordinates"];
+    this._currentId = Number(metaTags["ogame-planet-id"]);
     this._currentPositionType = planetType[metaTags["ogame-planet-type"]];
     this._spyProbes = Number(metaTags["ogame-player-espionage-probe-quantity"]);
     this._allianceClass = Number(metaTags["ogame-allianceclass-id"] || 0);
 
-    const splitCoords = this._currentCoordinates.split(":");
-    this._currentGalaxy = Number(splitCoords[0]);
-    this._currentSystem = Number(splitCoords[1]);
-    this._currentPosition = Number(splitCoords[2]);
+    [this._currentGalaxy, this._currentSystem, this._currentPosition] = this._currentCoordinates.split(":").map(Number);
+    this._currentIsMoon = this._currentPositionType === planetType.moon;
     this._universe = this._universeUrl.split("-")[0].slice(1);
     this._isAtLeast_13_0_0 = OgamePageData.#IsVersionEqualOrGreaterThan(this._version, "13.0.0");
+
+    // game variables
+    this._isOnVacation = typeof isOnVacation !== "undefined" && isOnVacation === true;
   }
 
-  /** @type {string} */
+  /** @type {URL} */
   get rawURL() {
     return this._rawURL;
   }
@@ -66,6 +70,14 @@ class OgamePageData {
   /** @type {string} */
   get page() {
     return this._page;
+  }
+  /** @type {array} */
+  get planetList() {
+    return this._planetList;
+  }
+  /** @type {HTMLElement} */
+  get currentPlanet() {
+    return this._currentPlanet;
   }
   /** @type {boolean} */
   get commander() {
@@ -116,6 +128,10 @@ class OgamePageData {
     return this._donutSystem;
   }
   /** @type {number} */
+  get speed() {
+    return this._speed;
+  }
+  /** @type {number} */
   get playerId() {
     return this._playerId;
   }
@@ -126,6 +142,10 @@ class OgamePageData {
   /** @type {string} */
   get currentCoordinates() {
     return this._currentCoordinates;
+  }
+  /** @type {number} */
+  get currentId() {
+    return this._currentId;
   }
   /** @type {number} */
   get currentPositionType() {
@@ -151,6 +171,10 @@ class OgamePageData {
   get currentPosition() {
     return this._currentPosition;
   }
+  /** @type {boolean} */
+  get currentIsMoon() {
+    return this._currentIsMoon;
+  }
   /** @type {number} */
   get universe() {
     return this._universe;
@@ -158,6 +182,10 @@ class OgamePageData {
   /** @type {boolean} */
   get isAtLeast_13_0_0() {
     return this._isAtLeast_13_0_0;
+  }
+  /** @type {boolean} */
+  get isOnVacation() {
+    return this._isOnVacation;
   }
 
   static #IsVersionEqualOrGreaterThan(ogameVersion, compareVersion) {

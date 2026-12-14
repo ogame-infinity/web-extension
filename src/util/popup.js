@@ -1,16 +1,7 @@
 import { createDOM } from "./dom.js";
 import OGIData from "./OGIData.js";
+import OgamePageData from "./OgamePageData.js";
 import PlayerClass from "./enum/playerClass.js";
-
-let playerClass = PlayerClass.NONE;
-
-if (document.querySelector("#characterclass .explorer")) {
-  playerClass = PlayerClass.EXPLORER;
-} else if (document.querySelector("#characterclass .warrior")) {
-  playerClass = PlayerClass.WARRIOR;
-} else if (document.querySelector("#characterclass .miner")) {
-  playerClass = PlayerClass.MINER;
-}
 
 export function popup(header, content) {
   let overlay = document.querySelector(".ogl-dialogOverlay");
@@ -31,7 +22,7 @@ export function popup(header, content) {
       if (welcome) {
         welcome = false;
         OGIData.welcome = welcome;
-        if (playerClass === PlayerClass.NONE) {
+        if (OgamePageData.playerClass === PlayerClass.NONE) {
           window.location.href = "?page=ingame&component=characterclassselection";
         } else {
           window.location.href = "?page=ingame&component=overview";
