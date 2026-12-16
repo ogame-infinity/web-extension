@@ -1395,23 +1395,6 @@ const METAL_POS_BONUS = [1, 1, 1, 1, 1, 1.17, 1.23, 1.35, 1.23, 1.17, 1, 1, 1, 1
 const CRYSTAL_POS_BONUS = [1.4, 1.3, 1.2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 const MAX_CRAWLERS_PER_MINE = 8;
 
-const isOwnPlanet = (coords) => {
-  const planetList = document.getElementById("planetList").children;
-  let found = false;
-  Array.from(planetList).forEach((planet) => {
-    const planetKoordsEl = planet.querySelector(".planet-koords");
-    if (!planetKoordsEl) {
-      return;
-    }
-
-    const planetKoords = planetKoordsEl.textContent;
-
-    if (coords === planetKoords) found = true;
-  });
-
-  return found;
-};
-
 class OGInfinity {
   OverviewPage = new OverviewPage();
   TraderImportExportPage = new TraderImportExportPage();
@@ -15969,7 +15952,10 @@ class OGInfinity {
 
                 if (parseInt(m.missionType) === missionType.HARVEST) {
                   coordsSpan.classList.add("ogk-coords-debris");
-                } else if (parseInt(m.missionType) === missionType.DEPLOYMENT || isOwnPlanet(m.destCoords)) {
+                } else if (
+                  parseInt(m.missionType) === missionType.DEPLOYMENT ||
+                  OgamePageData.isOwnPlanet(m.destCoords)
+                ) {
                   coordsSpan.classList.add("ogk-own-coords");
                 } else if (
                   [missionType.TRANSPORT, missionType.ACS_DEFEND, missionType.COLONISATION].includes(
