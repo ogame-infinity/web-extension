@@ -15594,11 +15594,7 @@ class OGInfinity {
             )
           );
           list.forEach((u) => {
-            const deleteBtn = createDOM(
-              "button",
-              { type: "button", class: "btn_blue ogl-btn_red" },
-              "Delete"
-            );
+            const deleteBtn = createDOM("button", { type: "button", class: "btn_blue ogl-btn_red" }, "Delete");
             deleteBtn.addEventListener("click", () => {
               deleteBtn.disabled = true;
               pageContextRequest("ptre", "galaxyDelete", u.universe)
@@ -17446,7 +17442,7 @@ class OGInfinity {
             };
           }
 
-          /* Since it is no longer possible to send a spy fleet consisting of anything other than probes, 
+          /* Since it is no longer possible to send a spy fleet consisting of anything other than probes,
            * the old custom missions must be updated. */
           if (this.json.options.customMissions[customMissionId].mission == 6) {
             this.json.options.customMissions[customMissionId].mission = 16;

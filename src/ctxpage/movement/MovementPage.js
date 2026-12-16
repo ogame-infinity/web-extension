@@ -48,7 +48,6 @@ class MovementPage {
     }
 
     this.movementDiv.querySelectorAll(".fleetDetails").forEach((fleet) => {
-
       // find last fleet
       const id = Number(fleet.id.replace("fleet", ""));
       const reversalElement = fleet.querySelector(".reversal a");
@@ -81,9 +80,11 @@ class MovementPage {
           needsUtil.displayLocksByCoords(destCoords.slice(1, -1), destMoon);
         });
       }
-      const details = createDOM("div",
+      const details = createDOM(
+        "div",
         { class: "ogk-fleet-detail" },
-        createDOM("div",
+        createDOM(
+          "div",
           { class: "ogk-ships-count" },
           toFormattedNumber(fleetCount, null, true) + " " + Translator.translate(64)
         )
@@ -113,9 +114,11 @@ class MovementPage {
     // build last fleet back button
     if (lastFleetBtn) {
       lastFleetBtn.style.filter = "hue-rotate(180deg) saturate(150%)";
-      const backLast = createDOM("span",
+      const backLast = createDOM(
+        "span",
         { class: "reload ogl-backLast" },
-        createDOM("a",
+        createDOM(
+          "a",
           { class: "dark_highlight_tablet" },
           createDOM("span", { class: "icon icon_link" }),
           createDOM("span", {}, " " + Translator.translate(172))
@@ -131,9 +134,9 @@ class MovementPage {
         for (let i = activeTimers.length - 1; i >= 0; i--) {
           // remove timer if content element is removed by ogame
           if (!activeTimers[i].content.isConnected) {
-              activeTimers.splice(i, 1);
+            activeTimers.splice(i, 1);
           } else {
-              activeTimers[i].updateTimer();
+            activeTimers[i].updateTimer();
           }
         }
         if (activeTimers.length === 0) {
@@ -142,7 +145,6 @@ class MovementPage {
         }
       }, 500);
     }
-
   }
 }
 

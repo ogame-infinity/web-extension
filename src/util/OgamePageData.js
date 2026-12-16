@@ -83,7 +83,7 @@ class OgamePageData {
   /** @type {boolean} */
   get hasLifeforms() {
     return this._hasLifeforms;
-  }  
+  }
   /** @type {boolean} */
   get commander() {
     return this._commander;
