@@ -6,6 +6,11 @@ class OgamePageData {
     this._mode = Number(this._rawURL.searchParams.get("oglMode"));
     this._page = this._rawURL.searchParams.get("component") || this._rawURL.searchParams.get("page");
 
+    this._planetList = [...document.querySelectorAll("#planetList > .smallplanet")];
+    this._currentPlanet = this._planetList.find((planet) => planet.querySelector(".active")) ?? this._planetList[0];
+
+    this._hasLifeforms = !!document.querySelector(".lifeform");
+
     // officers
     const officersContainer = document.querySelector("#officers");
     for (const officer of ["commander", "admiral", "engineer", "geologist", "technocrat"]) {
@@ -66,6 +71,18 @@ class OgamePageData {
   /** @type {string} */
   get page() {
     return this._page;
+  }
+  /** @type {array} */
+  get planetList() {
+    return this._planetList;
+  }
+  /** @type {HTMLElement} */
+  get currentPlanet() {
+    return this._currentPlanet;
+  }
+  /** @type {boolean} */
+  get hasLifeforms() {
+    return this._hasLifeforms;
   }
   /** @type {boolean} */
   get commander() {
@@ -158,6 +175,16 @@ class OgamePageData {
   /** @type {boolean} */
   get isAtLeast_13_0_0() {
     return this._isAtLeast_13_0_0;
+  }
+
+  /**
+   * Checks if given coords are some of the own player planets
+   *
+   * @param {string} coords - do not include []
+   * @returns {boolean}
+   */
+  isOwnPlanet(coords) {
+    return this._planetList.some((planet) => planet.querySelector(".planet-koords")?.textContent === coords);
   }
 
   static #IsVersionEqualOrGreaterThan(ogameVersion, compareVersion) {
