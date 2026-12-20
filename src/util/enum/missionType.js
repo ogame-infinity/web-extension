@@ -10,5 +10,6 @@ export default Object.freeze({
   MOON_DESTRUCTION: 9,
   MISSILE_ATTACK: 10,
   EXPEDITION: 15,
+  TRAVEL: 16,
   EXPLORATION: 18,
 });
