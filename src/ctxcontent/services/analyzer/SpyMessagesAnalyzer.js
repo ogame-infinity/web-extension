@@ -542,16 +542,6 @@ class SpyMessagesAnalyzer {
       ).parentNode;
       const currentCoords = currentPlanet.querySelector(".planet-koords").textContent;
 
-      let playerClass = PlayerClass.NONE;
-
-      if (document.querySelector("#characterclass .explorer")) {
-        playerClass = PlayerClass.EXPLORER;
-      } else if (document.querySelector("#characterclass .warrior")) {
-        playerClass = PlayerClass.WARRIOR;
-      } else if (document.querySelector("#characterclass .miner")) {
-        playerClass = PlayerClass.MINER;
-      }
-
       optColSimButton.addEventListener("click", () => {
         if (!OGIData.options.simulator) {
           this.popup(
@@ -572,7 +562,7 @@ class SpyMessagesAnalyzer {
           let payloadJson = {
             0: [
               {
-                class: playerClass,
+                class: OgamePageData.playerClass,
                 research: apiTechData,
                 planet: {
                   galaxy: coords[0],
