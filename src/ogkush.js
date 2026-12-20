@@ -35,6 +35,7 @@ import ogiMode from "./util/enum/ogiMode.js";
 import playerClass from "./util/enum/playerClass.js";
 import allianceClass from "./util/enum/allianceClass.js";
 import * as iconVisibility from "./util/iconVisibility.js";
+import MovementPage from "./ctxpage/movement/MovementPage.js";
 import OverviewPage from "./ctxpage/overview/OverviewPage.js";
 import storageTimers from "./ctxpage/overview/storageTimers.js";
 import TraderImportExportPage from "./ctxpage/traderOverview/TraderImportExportPage.js";
@@ -1377,23 +1378,6 @@ const METAL_POS_BONUS = [1, 1, 1, 1, 1, 1.17, 1.23, 1.35, 1.23, 1.17, 1, 1, 1, 1
 const CRYSTAL_POS_BONUS = [1.4, 1.3, 1.2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
 const MAX_CRAWLERS_PER_MINE = 8;
 
-const isOwnPlanet = (coords) => {
-  const planetList = document.getElementById("planetList").children;
-  let found = false;
-  Array.from(planetList).forEach((planet) => {
-    const planetKoordsEl = planet.querySelector(".planet-koords");
-    if (!planetKoordsEl) {
-      return;
-    }
-
-    const planetKoords = planetKoordsEl.textContent;
-
-    if (coords === planetKoords) found = true;
-  });
-
-  return found;
-};
-
 class OGInfinity {
   OverviewPage = new OverviewPage();
   TraderImportExportPage = new TraderImportExportPage();
@@ -1464,7 +1448,7 @@ class OGInfinity {
   async #updateData() {
     this.loading();
     this.updateServerSettings(true);
-    Translator.InitializeLFNames(this.current, this.hasLifeforms);
+    Translator.InitializeLFNames(this.current, OgamePageData.hasLifeforms);
     await this.updateEmpireData(true);
     await this.updateLifeform();
     document.querySelector(".ogl-dialogOverlay").classList.remove("ogl-active");
@@ -1569,7 +1553,6 @@ class OGInfinity {
   }
 
   start() {
-    this.hasLifeforms = document.querySelector(".lifeform") != null;
     let forceEmpire = document.querySelectorAll("div[id*=planet-]").length != OGIData.empire.length;
     this.updateServerSettings();
     this.updateEmpireData(forceEmpire);
@@ -1696,6 +1679,7 @@ class OGInfinity {
     this.keyboardActions();
     this.betterTooltip();
     this.utilities();
+    MovementPage.show();
     this.chat();
     this.uvlinks();
     this.OverviewPage.MakePrettierOverview(this.page);
@@ -1730,7 +1714,7 @@ class OGInfinity {
           .then(async () => {
             this.loading();
             this.updateServerSettings(true);
-            Translator.InitializeLFNames(this.current, this.hasLifeforms);
+            Translator.InitializeLFNames(this.current, OgamePageData.hasLifeforms);
             await this.updateLifeform();
             this.welcome();
           });
@@ -2857,7 +2841,7 @@ class OGInfinity {
       })
     );
     let foodInputPlanet;
-    if (this.hasLifeforms) {
+    if (OgamePageData.hasLifeforms) {
       prodPlanet.appendChild(
         createDOM("span").appendChild(createDOM("a", { class: "resourceIcon food" })).parentElement
       );
@@ -2910,7 +2894,7 @@ class OGInfinity {
         })
       );
 
-      if (this.hasLifeforms) {
+      if (OgamePageData.hasLifeforms) {
         prodMoon.appendChild(
           createDOM("span").appendChild(createDOM("a", { class: "resourceIcon food" })).parentElement
         );
@@ -2992,12 +2976,12 @@ class OGInfinity {
         defaultKeptMoon[0] = fromFormatedNumber(metInputMoon.value, true);
         defaultKeptMoon[1] = fromFormatedNumber(criInputMoon.value, true);
         defaultKeptMoon[2] = fromFormatedNumber(deutInputMoon.value, true);
-        if (this.hasLifeforms) defaultKeptMoon[3] = fromFormatedNumber(foodInputMoon.value, true);
+        if (OgamePageData.hasLifeforms) defaultKeptMoon[3] = fromFormatedNumber(foodInputMoon.value, true);
       }
       kept[0] = fromFormatedNumber(metInputPlanet.value, true);
       kept[1] = fromFormatedNumber(criInputPlanet.value, true);
       kept[2] = fromFormatedNumber(deutInputPlanet.value, true);
-      if (this.hasLifeforms) kept[3] = fromFormatedNumber(foodInputPlanet.value, true);
+      if (OgamePageData.hasLifeforms) kept[3] = fromFormatedNumber(foodInputPlanet.value, true);
       if (coords) {
         this.json.options.kept[coords] = kept;
       } else {
@@ -5231,7 +5215,7 @@ class OGInfinity {
       player.economy = { score: 0 };
       player.research = { score: 0 };
       player.military = { score: 0 };
-      if (this.hasLifeforms) player.lifeform = { score: 0 };
+      if (OgamePageData.hasLifeforms) player.lifeform = { score: 0 };
     }
     globalInfo.appendChild(
       this.repartitionGraph(
@@ -5239,7 +5223,7 @@ class OGInfinity {
         player.research.score,
         player.military.score,
         player.def,
-        this.hasLifeforms ? player.lifeform.score : null
+        OgamePageData.hasLifeforms ? player.lifeform.score : null
       )
     );
     globalInfo.appendChild(createDOM("h2", {}, toFormatedNumber(parseInt(player.points.position))));
@@ -5276,7 +5260,7 @@ class OGInfinity {
       createDOM("small", {}, "pts")
     );
     const detailRankDiv5 = createDOM("div");
-    if (this.hasLifeforms) {
+    if (OgamePageData.hasLifeforms) {
       detailRankDiv5.replaceChildren(
         createDOM("div", { class: "ogl-lfIcon" }),
         document.createTextNode(`${toFormatedNumber(parseInt(player.lifeform.score))} `),
@@ -5544,7 +5528,7 @@ class OGInfinity {
       tabNames[this.getTranslatedText(91, "text", false)] = this.generalStats.bind(this, player);
       tabNames[this.getTranslatedText(85, "text", false)] = this.minesStats.bind(this);
       tabNames[this.getTranslatedText(41, "text", false)] = this.expeditionStats.bind(this);
-      if (this.hasLifeforms) {
+      if (OgamePageData.hasLifeforms) {
         tabNames[this.getTranslatedText(139, "text", false)] = this.discoveryStats.bind(this);
       }
       tabNames[this.getTranslatedText(92, "text", false)] = this.combatStats.bind(this);
@@ -7833,7 +7817,7 @@ class OGInfinity {
     let player = [0, 0, 0];
     let alliance = [0, 0, 0];
     let energy = [0, 0, 0];
-    let lifeform = this.hasLifeforms ? [0, 0, 0] : undefined;
+    let lifeform = OgamePageData.hasLifeforms ? [0, 0, 0] : undefined;
     OGIData.empire.forEach((planet) => {
       if (!planet) return;
       for (let i = 0; i < 3; i++) {
@@ -10628,7 +10612,7 @@ class OGInfinity {
         createDOM("img", { src: "https://gf3.geo.gfsrv.net/cdnea/fa0c8ee62604e3af52e6ef297faf3c.gif" })
       );
       if (!this.isMobile) {
-        (this.hasLifeforms
+        (OgamePageData.hasLifeforms
           ? [
               metalFiller,
               document.querySelector("input#metal"),
@@ -10663,7 +10647,7 @@ class OGInfinity {
           });
         });
       } else {
-        (this.hasLifeforms
+        (OgamePageData.hasLifeforms
           ? [
               metalFiller,
               document.querySelector("input#metal"),
@@ -10695,7 +10679,7 @@ class OGInfinity {
       $("#selectMinMetal").after(createDOM("a", { id: "selectMostMetal", class: "select-most-min" }));
       $("#selectMinCrystal").after(createDOM("a", { id: "selectMostCrystal", class: "select-most-min" }));
       $("#selectMinDeuterium").after(createDOM("a", { id: "selectMostDeuterium", class: "select-most-min" }));
-      if (this.hasLifeforms) {
+      if (OgamePageData.hasLifeforms) {
         $("#selectMinFood").after(createDOM("a", { id: "selectMostFood", class: "select-most-min" }));
         $("#selectMaxFood").after(createDOM("span", { class: "ogi-foodLeft" }, "-"));
       }
@@ -10801,7 +10785,7 @@ class OGInfinity {
       let firstResRefresh = true;
       let refreshRes = () => {
         let fLeft;
-        if (this.hasLifeforms) fLeft = document.querySelector(".res_wrap .ogi-foodLeft");
+        if (OgamePageData.hasLifeforms) fLeft = document.querySelector(".res_wrap .ogi-foodLeft");
         let mLeft = document.querySelector(".res_wrap .ogi-metalLeft");
         let cLeft = document.querySelector(".res_wrap .ogi-crystalLeft");
         let dLeft = document.querySelector(".res_wrap .ogi-deuteriumLeft");
@@ -10832,7 +10816,7 @@ class OGInfinity {
           cLeft.textContent = toFormatedNumber(Math.max(0, crystalAvailable - val), 0);
           val = fromFormatedNumber(document.querySelector("input#deuterium").value, true);
           dLeft.textContent = toFormatedNumber(Math.max(0, deutAvailable - fleetDispatcher.getConsumption() - val), 0);
-          if (this.hasLifeforms) {
+          if (OgamePageData.hasLifeforms) {
             val = fromFormatedNumber(document.querySelector("input#food").value, true);
             fLeft.textContent = toFormatedNumber(Math.max(0, foodAvailable - val), 0);
           }
@@ -10873,7 +10857,7 @@ class OGInfinity {
         fleetDispatcher.refresh();
         refreshRes();
       });
-      if (this.hasLifeforms) {
+      if (OgamePageData.hasLifeforms) {
         $("#selectMostFood").on("click", () => {
           let capacity = fleetDispatcher.getFreeCargoSpace();
           fleetDispatcher.cargoFood = Math.min(
@@ -11560,7 +11544,7 @@ class OGInfinity {
 
   async updateLifeform() {
     // WIP
-    if (!this.hasLifeforms) return;
+    if (!OgamePageData.hasLifeforms) return;
     this.json.lifeformBonus = await this.getLifeformBonus();
     // temporary hack until code reworked to work with unique needLifeformUpdate
     // TODO: implement unique needLifeformUpdate
@@ -14257,7 +14241,7 @@ class OGInfinity {
         }
         let div = createDOM("div");
         appendMode ? div.appendChild(content) : div.html(content);
-        if (this.hasLifeforms) div.classList.add("hasLifeforms");
+        if (OgamePageData.hasLifeforms) div.classList.add("hasLifeforms");
         if ((typeof content === "string" || content instanceof String) && content.includes("fleetinfo")) {
           this.trashsimTooltip(div, content);
         }
@@ -14381,93 +14365,6 @@ class OGInfinity {
           });
           ship._tippy.disable();
         }
-      }
-    }
-    if (this.page == "movement") {
-      let lastFleetId = -1;
-      let lastFleetBtn;
-      document.querySelectorAll(".fleetDetails").forEach((fleet) => {
-        let id = Number(fleet.getAttribute("id").replace("fleet", ""));
-        if (id > lastFleetId && fleet.querySelector(".reversal a")) {
-          lastFleetId = id;
-          lastFleetBtn = fleet.querySelector(".reversal a");
-        }
-        let type = fleet.getAttribute("data-mission-type");
-        let originCoords = fleet.querySelector(".originCoords").textContent;
-        OGIData.empire.forEach((planet) => {
-          if (planet.coordinates == originCoords) {
-            fleet.querySelector(".timer").classList.add("friendly");
-            fleet.querySelector(".nextTimer") && fleet.querySelector(".nextTimer").classList.add("friendly");
-          }
-        });
-        fleet.appendChild(createDOM("a", { class: `ogl-mission-icon ogl-mission-${type}` }));
-        let fleetInfo = fleet.querySelector(".fleetinfo");
-        let values = fleetInfo ? fleetInfo.querySelectorAll("td.value") : [];
-        let fleetCount = Array.from(values)
-          .slice(0, this.hasLifeforms ? -4 : -3)
-          .reduce((total, element) => total + Numbers.fromFormattedNumber(element.textContent), 0);
-        // to get 1 ship in discoveries, as it does not have ".fleetinfo"
-        fleetCount = Math.max(1, fleetCount);
-        const destCoords = fleet.querySelector(".destinationCoords a").textContent;
-        const destMoon = !!fleet.querySelector(".destinationData moon");
-        const reversal = fleet.querySelector(".reversal a");
-        if (reversal) {
-          reversal.addEventListener("click", () => {
-            needsUtil.displayLocksByCoords(destCoords.slice(1, -1), destMoon);
-          });
-        }
-        let details = fleet.appendChild(createDOM("div", { class: "ogk-fleet-detail" }));
-        details.appendChild(
-          createDOM(
-            "div",
-            { class: "ogk-ships-count" },
-            toFormatedNumber(fleetCount, null, true) + " " + this.getTranslatedText(64)
-          )
-        );
-        if (!fleet.querySelector(".reversal")) return;
-        let back =
-          fleet.querySelector(".reversal a").title ||
-          fleet.querySelector(".reversal a").getAttribute("data-tooltip-title");
-        let splitted = back.split("|")[1].replace("<br>", "/").replace(/:|\./g, "/").split("/");
-        let backDate = {
-          year: splitted[2],
-          month: splitted[1],
-          day: splitted[0],
-          h: splitted[3],
-          m: splitted[4],
-          s: splitted[5],
-        };
-        let lastTimer = new Date(
-          backDate.year,
-          backDate.month - 1,
-          backDate.day,
-          backDate.h,
-          backDate.m,
-          backDate.s
-        ).getTime();
-        let content = details.appendChild(createDOM("div", { class: "ogl-date" }));
-        let date;
-        let updateTimer = () => {
-          lastTimer += 1e3;
-          date = new Date(lastTimer);
-          content.textContent = getFormatedDate(date.getTime(), "[d].[m].[y] - [G]:[i]:[s] ");
-        };
-        updateTimer();
-        setInterval(() => updateTimer(), 500);
-      });
-      if (lastFleetBtn) {
-        lastFleetBtn.style.filter = "hue-rotate(180deg) saturate(150%)";
-        const backLast = DOM.createDOM("span", { class: "reload ogl-backLast" });
-        const backLastIcon = DOM.createDOM("a", { class: "dark_highlight_tablet" });
-        backLastIcon.append(
-          DOM.createDOM("span", { class: "icon icon_link" }),
-          DOM.createDOM("span", {}, " " + this.getTranslatedText(172))
-        );
-        backLast.appendChild(backLastIcon);
-        document.querySelector(".fleetStatus").appendChild(backLast);
-        backLast.addEventListener("click", () => {
-          lastFleetBtn.click();
-        });
       }
     }
   }
@@ -15663,7 +15560,10 @@ class OGInfinity {
 
                 if (parseInt(m.missionType) === missionType.HARVEST) {
                   coordsSpan.classList.add("ogk-coords-debris");
-                } else if (parseInt(m.missionType) === missionType.DEPLOYMENT || isOwnPlanet(m.destCoords)) {
+                } else if (
+                  parseInt(m.missionType) === missionType.DEPLOYMENT ||
+                  OgamePageData.isOwnPlanet(m.destCoords)
+                ) {
                   coordsSpan.classList.add("ogk-own-coords");
                 } else if (
                   [missionType.TRANSPORT, missionType.ACS_DEFEND, missionType.COLONISATION].includes(
@@ -17120,7 +17020,7 @@ class OGInfinity {
             };
           }
 
-          /* Since it is no longer possible to send a spy fleet consisting of anything other than probes, 
+          /* Since it is no longer possible to send a spy fleet consisting of anything other than probes,
            * the old custom missions must be updated. */
           if (this.json.options.customMissions[customMissionId].mission == 6) {
             this.json.options.customMissions[customMissionId].mission = 16;
@@ -17764,7 +17664,7 @@ class OGInfinity {
   }
 
   markLifeforms() {
-    if (!this.hasLifeforms) return;
+    if (!OgamePageData.hasLifeforms) return;
     document.querySelectorAll(".smallplanet a.planetlink").forEach((elem) => {
       const lifeform = this.json.selectedLifeforms[elem.href.split("cp=")[1]];
       elem.appendChild(createDOM("div", { class: `lifeform-item-icon small ${lifeform ? lifeform : ""}` }));
