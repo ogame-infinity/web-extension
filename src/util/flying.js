@@ -66,7 +66,7 @@ export default function () {
       deuterium: undefined,
       fleet: {},
     };
-    if (type == 16 || type == missionType.EXPLORATION) return;
+    if (type == missionType.EXPLORATION) return;
     const div = document.createElement("div");
     if (tooltip) {
       div.insertAdjacentHTML("afterbegin", tooltip.getAttribute("title") || tooltip.getAttribute("data-tooltip-title"));
