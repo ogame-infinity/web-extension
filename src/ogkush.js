@@ -1387,6 +1387,7 @@ class OGInfinity {
     this.rawURL = OgamePageData.rawURL;
     this.mode = OgamePageData.mode;
     this.page = OgamePageData.page;
+    this.tab = OgamePageData.tab;
     this.planetList = OgamePageData.planetList;
     this.universeUrl = OgamePageData.universeUrl;
     this.commander = OgamePageData.commander;
@@ -1843,7 +1844,8 @@ class OGInfinity {
       this.page == "shipyard" ||
       this.page == "defenses" ||
       this.page == "lfbuildings" ||
-      this.page == "lfresearch"
+      this.page == "lfresearch" ||
+      (this.page == "orion" && this.tab == "controlcenter")
     ) {
       let lock;
       let lockListener;
@@ -1881,7 +1883,7 @@ class OGInfinity {
               acceleration,
               object
             );
-          } else if (that.page == "supplies" || that.page == "facilities" || that.page == "lfbuildings") {
+          } else if (that.page == "supplies" || that.page == "facilities" || that.page == "lfbuildings" || (that.page == "orion" && that.tab == "controlcenter")) {
             techno = that.building(technoId, i, object);
           }
           resSum[0] += techno.cost[0];
@@ -1950,7 +1952,7 @@ class OGInfinity {
             acceleration,
             object
           );
-        } else if (that.page == "supplies" || that.page == "facilities" || that.page == "lfbuildings") {
+        } else if (that.page == "supplies" || that.page == "facilities" || that.page == "lfbuildings"  || (that.page == "orion" && that.tab == "controlcenter")) {
           techno = that.building(technoId, tolvl, object);
         }
         resSum[0] += techno.cost[0];
@@ -2652,7 +2654,8 @@ class OGInfinity {
             } else if (
               (that.json.empire[that.current.index] && that.page == "supplies") ||
               that.page == "facilities" ||
-              that.page == "lfbuildings"
+              that.page == "lfbuildings" ||
+              (that.page == "orion" && that.tab == "controlcenter")
             ) {
               baseTechno = that.building(technologyId, baseLvl, object);
             }
