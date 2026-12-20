@@ -77,6 +77,7 @@ class OgamePageData {
   /** @type {string} */
   get tab() {
     return this._tab;
+  }
   /** @type {array} */
   get planetList() {
     return this._planetList;
